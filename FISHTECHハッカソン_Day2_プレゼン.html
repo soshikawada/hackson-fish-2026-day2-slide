@@ -1046,6 +1046,10 @@ html, body { font-family: var(--sans); background: var(--ink); }
 .sp-grid.n-4 .sp-name { color: var(--ink); font-weight: 800; }
 .sl-sub { display: block; margin-top: 4px; font-size: .62em; font-weight: 800; color: var(--ink); }
 .slide.award .font-tech:not(.award-label) { color: var(--ink) !important; font-weight: 700; }   /* 発表ページの「審査員特別賞 ─ 審査員名」の行 */
+/* 審査員カード：賞の札なし（名前だけ）にしたので、所属・名前を少し大きく、上下中央に（2026-12-09） */
+.sp-grid.n-4 .sp-card { justify-content: center; min-height: 170px; }
+.sp-grid.n-4 .sp-org:first-child { margin-top: 0; font-size: 36px; }
+.sp-grid.n-4 .sp-org:first-child + .sp-name { margin-top: 8px; font-size: 28px; }
 
 </style>
 </head>
@@ -1168,18 +1172,26 @@ const DECK = {
       noPhoto: true,
     },
 
-    /* === 6. 本日の審査員（4人・2×2） ============================= */
+    /* === 6. 審査員のご紹介（区切り：中央に言葉だけ。日本酒 Day2 と同じ） ===
+     *  2026-12-09 オーナー指示で追加。次の名前のページと、どちらを使うかは担当者とすりあわせ
+     * ============================================================ */
+    {
+      type: "section",
+      title: "本日の審査員の紹介",
+      sub: "JUDGES",
+    },
+
+    /* === 6-2. 本日の審査員（4人・2×2。名前だけ、賞の説明はなし＝2026-12-09 オーナー） === */
     {
       type: "speakerIntro",
       kicker: "JUDGES",
       kickerJa: "本日の審査員",
       title: '本日の<span class="accent alt">審査員</span>',
-      // label … 担当する審査員特別賞
       speakers: [
-        { label: "東京魚市場卸協同組合賞",   org: "東京海洋大学",       name: "中原 尚知 教授" },
-        { label: "石川県漁業協同組合賞",     org: "石川県漁業協同組合", name: "会長　橋本 勝寿 氏" },
-        { label: "サステナブル・未来創造賞", org: "農林水産省",         name: "<small>大臣官房 サイバーセキュリティ・情報化審議官</small><br>小島 裕章 氏" },
-        { label: "デジタルフロンティア賞",   org: "石川県",             name: "CIO 兼 副知事　浅野 大介 氏" },
+        { org: "東京海洋大学",       name: "中原 尚知 教授" },
+        { org: "石川県漁業協同組合", name: "会長　橋本 勝寿 氏" },
+        { org: "農林水産省",         name: "<small>大臣官房 サイバーセキュリティ・情報化審議官</small><br>小島 裕章 氏" },
+        { org: "石川県",             name: "CIO 兼 副知事　浅野 大介 氏" },
       ],
     },
 
@@ -1767,7 +1779,7 @@ const PITCH_TEAMS = [
 ];
 
 </script>
-<script>var DECK_VERSION = "241f382fc535";</script>
+<script>var DECK_VERSION = "7229635a366e";</script>
 <script>
 /* =====================================================================
  *  FISH × TECH HACKATHON 2026  司会用プレゼン  スライドエンジン（酒×ハッカソン版から派生）
@@ -1886,7 +1898,8 @@ const PITCH_TEAMS = [
       const grid = anim(el("div", "sp-grid" + ((s.speakers || []).length === 4 ? " n-4" : "")), 4);
       (s.speakers || []).forEach((sp) => {
         const c = el("div", "sp-card");
-        c.appendChild(el("div", "sp-top", `<span class="sp-time">${sp.time || ""}</span><span class="sp-label">${sp.label || ""}</span>`));
+        if (sp.time || sp.label)   // 時間も区分もないとき（Day2 の審査員）は上の札を出さない
+          c.appendChild(el("div", "sp-top", `<span class="sp-time">${sp.time || ""}</span><span class="sp-label">${sp.label || ""}</span>`));
         c.appendChild(el("div", "sp-org", sp.org || ""));
         if (sp.name) c.appendChild(el("div", "sp-name", sp.name));
         if (sp.theme) c.appendChild(el("div", "sp-theme", sp.theme));

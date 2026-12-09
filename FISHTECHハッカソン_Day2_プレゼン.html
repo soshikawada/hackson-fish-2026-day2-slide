@@ -1371,7 +1371,8 @@ const DECK = {
     },
 
     /* === 17〜. 各賞の発表 =========================================
-     *  審査員特別賞は［賞の紹介（受賞者像・審査の観点）→ 発表］の2枚ずつ。最後に総合優勝。
+     *  日本酒 Day2 と同じく発表ページだけ（賞の説明は台本で「○○な賞に贈られます」と読む）。最後に総合優勝。
+     *  賞の紹介ページ（受賞者像・審査員・審査の観点）は hidden: true で残してある（2026-12-09）
      *  順番はレク資料のタイムスケジュールどおり（東卸賞 → 県漁協賞 → サステナブル → デジタル → 総合優勝）
      *
      *  team … 受賞チーム名（ここに書く。画面では D キーを押すまで伏せたまま）
@@ -1384,6 +1385,7 @@ const DECK = {
     /* --- 東京魚市場卸協同組合賞 --- */
     {
       type: "notice",
+      hidden: true,   // 2026-12-09 オーナー指示で非表示（賞の説明は台本で読む。日本酒 Day2 と同じく発表ページだけ）
       kicker: "Tokyo Fish Market Wholesales Cooperative Award",
       kickerJa: "審査員特別賞",
       title: '<span class="accent">東京魚市場卸協同組合</span>賞',
@@ -1405,7 +1407,7 @@ const DECK = {
     {
       type: "award",
       award: "東京魚市場卸協同組合賞",
-      reading: "審査員特別賞　─　東京海洋大学　中原 尚知 教授",
+      reading: "審査員特別賞",
       team: "",
       plain: true,
     },
@@ -1413,6 +1415,7 @@ const DECK = {
     /* --- 石川県漁業協同組合賞 --- */
     {
       type: "notice",
+      hidden: true,   // 2026-12-09 オーナー指示で非表示（賞の説明は台本で読む。日本酒 Day2 と同じく発表ページだけ）
       kicker: "Ishikawa Fishery Cooperative Award",
       kickerJa: "審査員特別賞",
       title: '<span class="accent">石川県漁業協同組合</span>賞',
@@ -1434,7 +1437,7 @@ const DECK = {
     {
       type: "award",
       award: "石川県漁業協同組合賞",
-      reading: "審査員特別賞　─　石川県漁業協同組合 会長　橋本 勝寿 氏",
+      reading: "審査員特別賞",
       team: "",
       plain: true,
     },
@@ -1442,6 +1445,7 @@ const DECK = {
     /* --- サステナブル・未来創造賞 --- */
     {
       type: "notice",
+      hidden: true,   // 2026-12-09 オーナー指示で非表示（賞の説明は台本で読む。日本酒 Day2 と同じく発表ページだけ）
       kicker: "Sustainable Future & Social Impact Award",
       kickerJa: "審査員特別賞",
       title: '<span class="accent">サステナブル・未来創造</span>賞',
@@ -1463,7 +1467,7 @@ const DECK = {
     {
       type: "award",
       award: "サステナブル・未来創造賞",
-      reading: "審査員特別賞　─　農林水産省　小島 裕章 氏",
+      reading: "審査員特別賞",
       team: "",
       plain: true,
     },
@@ -1471,6 +1475,7 @@ const DECK = {
     /* --- デジタルフロンティア賞 --- */
     {
       type: "notice",
+      hidden: true,   // 2026-12-09 オーナー指示で非表示（賞の説明は台本で読む。日本酒 Day2 と同じく発表ページだけ）
       kicker: "Digital Frontier Award",
       kickerJa: "審査員特別賞",
       title: '<span class="accent">デジタルフロンティア</span>賞',
@@ -1493,7 +1498,7 @@ const DECK = {
     {
       type: "award",
       award: "デジタルフロンティア賞",
-      reading: "審査員特別賞　─　石川県 CIO 兼 副知事　浅野 大介 氏",
+      reading: "審査員特別賞",
       team: "",
       plain: true,
     },
@@ -1779,7 +1784,7 @@ const PITCH_TEAMS = [
 ];
 
 </script>
-<script>var DECK_VERSION = "7229635a366e";</script>
+<script>var DECK_VERSION = "e926fab32c52";</script>
 <script>
 /* =====================================================================
  *  FISH × TECH HACKATHON 2026  司会用プレゼン  スライドエンジン（酒×ハッカソン版から派生）

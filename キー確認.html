@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポインターのキー確認</title>
+<style>
+  :root { --paper: #f8f5ed; --ink: #18242b; --red: #a43b34; --indigo: #1b455b; --green: #55705b; --gray: #6b7378; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
+         font-family: "Noto Sans JP", "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  .lead { margin: 0 0 20px; font-size: 18px; line-height: 1.7; }
+  .focus { padding: 10px 16px; margin-bottom: 18px; border: 3px solid var(--ink); font-weight: 700; font-size: 18px; }
+  .focus.ok { background: #e3ecdf; } .focus.ng { background: #f6dcd8; }
+  .now { padding: 26px 20px; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: #fff; text-align: center; }
+  .now .key { font-size: 56px; font-weight: 900; line-height: 1.2; word-break: break-all; }
+  .now .detail { margin-top: 6px; font-size: 18px; color: var(--gray); }
+  .now .verdict { margin-top: 14px; font-size: 26px; font-weight: 800; }
+  .verdict.next { color: var(--green); } .verdict.prev { color: var(--indigo); } .verdict.none { color: var(--red); }
+  h2 { margin: 30px 0 8px; font-size: 20px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 16px; }
+  th, td { padding: 6px 10px; border: 1px solid #c9c2b2; text-align: left; }
+  th { background: var(--ink); color: var(--paper); }
+  .hint { margin-top: 24px; font-size: 16px; line-height: 1.8; }
+  a { color: var(--indigo); }
+</style>
+</head>
+<body>
+<main>
+  <h1>ポインターのキー確認</h1>
+  <p class="lead">このページを開いたまま、ポインターの<b>「次へ」「戻る」</b>などのボタンを押してください。<br>
+    押したボタンが何を送っているかが下に出ます。</p>
+
+  <div id="focus" class="focus">確認中…</div>
+
+  <div class="now">
+    <div class="key" id="key">（まだ何も届いていません）</div>
+    <div class="detail" id="detail"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+  <h2>届いたものの記録（新しい順）</h2>
+  <table>
+    <thead><tr><th>時刻</th><th>種類</th><th>key</th><th>code</th><th>keyCode</th><th>スライドでは</th></tr></thead>
+    <tbody id="log"></tbody>
+  </table>
+
+  <p class="hint">
+    ・何も出ないとき：ポインターの電源スイッチが「PowerPoint」か、USBの受信機がささっているかを確認してください。<br>
+    　それでも出ないときは、受信機を抜く → スイッチを OFF → 受信機をさし直す → スイッチを PowerPoint、の順で試してください。<br>
+    ・「反応しません」と出たキーがあれば、その行の内容を教えてください。スライドがそのキーで動くように直します。<br>
+    ・<a href="./FISHTECHハッカソン_Day2_プレゼン.html">Day2 のスライドを開く</a>
+  </p>
+</main>
+<script>
+  // スライド（js/app.js の slideKeyDir）と同じ判定
+  var NEXT_KEYS = ["ArrowRight", "ArrowDown", "PageDown", " ", "Enter", "n", "N", "]", "Next", "MediaTrackNext", "MediaFastForward", "BrowserForward"];
+  var PREV_KEYS = ["ArrowLeft", "ArrowUp", "PageUp", "p", "P", "[", "Backspace", "Prior", "MediaTrackPrevious", "MediaRewind", "BrowserBack"];
+  var NEXT_CODES = [39, 40, 34, 32, 13, 78, 176, 167];
+  var PREV_CODES = [37, 38, 33, 80, 8, 177, 166];
+  var OTHER = { "Home": "最初へ", "End": "最後へ", "f": "全画面", "F": "全画面", "d": "表彰の発表", "D": "表彰の発表" };
+  function judge(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return ["none", "反応しません（Ctrl/Alt などと同時押し）"];
+    if (NEXT_KEYS.indexOf(e.key) >= 0) return ["next", "次へ進みます"];
+    if (PREV_KEYS.indexOf(e.key) >= 0) return ["prev", "前へ戻ります"];
+    if (!e.key || e.key === "Unidentified") {
+      var c = e.keyCode || e.which;
+      if (NEXT_CODES.indexOf(c) >= 0) return ["next", "次へ進みます"];
+      if (PREV_CODES.indexOf(c) >= 0) return ["prev", "前へ戻ります"];
+    }
+    if (OTHER[e.key]) return ["prev", OTHER[e.key]];
+    if (e.key >= "1" && e.key <= "9") return ["prev", e.key + " 枚目へ"];
+    return ["none", "反応しません"];
+  }
+  var NAMES = { " ": "Space（空白）", "ArrowRight": "→", "ArrowLeft": "←", "ArrowDown": "↓", "ArrowUp": "↑" };
+  function mods(e) {
+    var m = [];
+    if (e.ctrlKey) m.push("Ctrl"); if (e.shiftKey) m.push("Shift"); if (e.altKey) m.push("Alt"); if (e.metaKey) m.push("Win/Cmd");
+    return m.length ? m.join("+") + " + " : "";
+  }
+  function show(kind, keyText, detail, v, code, keyCode) {
+    document.getElementById("key").textContent = keyText;
+    document.getElementById("detail").textContent = detail;
+    var vd = document.getElementById("verdict");
+    vd.className = "verdict " + v[0]; vd.textContent = "スライドでは：" + v[1];
+    var tr = document.createElement("tr");
+    var t = new Date(); var hh = ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2) + ":" + ("0" + t.getSeconds()).slice(-2);
+    [hh, kind, keyText, code || "", keyCode == null ? "" : keyCode, v[1]].forEach(function (s) {
+      var td = document.createElement("td"); td.textContent = s; tr.appendChild(td);
+    });
+    var log = document.getElementById("log");
+    log.insertBefore(tr, log.firstChild);
+    while (log.children.length > 30) log.removeChild(log.lastChild);
+  }
+  document.addEventListener("keydown", function (e) {
+    e.preventDefault();
+    var name = mods(e) + (NAMES[e.key] || e.key || "（名前なし）");
+    show("キー", name, "key: " + JSON.stringify(e.key) + " ／ code: " + e.code + " ／ keyCode: " + e.keyCode, judge(e), e.code, e.keyCode);
+  });
+  document.addEventListener("mousedown", function (e) {
+    var b = ["左クリック", "ホイールボタン", "右クリック", "戻るボタン", "進むボタン"][e.button] || ("ボタン" + e.button);
+    show("マウス", b, "マウスのボタン（button: " + e.button + "）", ["none", "反応しません（マウスとして届いています）"], "", null);
+  });
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  document.addEventListener("wheel", function (e) {
+    show("マウス", e.deltaY > 0 ? "ホイール下" : "ホイール上", "ホイール（deltaY: " + Math.round(e.deltaY) + "）", ["none", "反応しません（ホイールとして届いています）"], "", null);
+  }, { passive: true });
+  function focusState() {
+    var f = document.getElementById("focus");
+    if (document.hasFocus()) { f.className = "focus ok"; f.textContent = "✓ このページが選ばれています（ボタンを押してください）"; }
+    else { f.className = "focus ng"; f.textContent = "このページが選ばれていません。ページの上を一度クリックしてください"; }
+  }
+  window.addEventListener("focus", focusState); window.addEventListener("blur", focusState);
+  setInterval(focusState, 1000); focusState();
+</script>
+</body>
+</html>

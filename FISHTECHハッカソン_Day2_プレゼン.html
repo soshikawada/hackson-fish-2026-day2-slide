@@ -1051,6 +1051,31 @@ html, body { font-family: var(--sans); background: var(--ink); }
 .sp-grid.n-4 .sp-org:first-child { margin-top: 0; font-size: 36px; }
 .sp-grid.n-4 .sp-org:first-child + .sp-name { margin-top: 8px; font-size: 28px; }
 
+/* --- 2026-12-10 Day2 追加 --- */
+/* タッチセッション各回：その回に出るチーム（発表順。名前は濃い字） */
+.brk-teams { margin-top: 30px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; max-width: 1080px; }
+.brk-team {
+  font-family: var(--serif); font-weight: 800; font-size: 30px; line-height: 1.2; color: var(--ink);
+  background: var(--paper-light); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 6px 20px;
+}
+
+/* 別のイベントのご案内（防災×ハッカソン）：ポスター上部の切り抜き＋日程・会場 */
+.slide.promo .slide-content { display: flex; flex-direction: column; align-items: center; }   /* 中身は .slide-content に包まれるので、そちらを中央そろえに */
+.slide.promo .kicker { align-self: center; }
+.promo-img { margin-top: 16px; }
+.promo-img img { display: block; height: 372px; width: auto; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.promo-days { margin-top: 22px; display: flex; justify-content: center; gap: 26px; }
+.promo-day { display: flex; align-items: stretch; background: var(--paper-light); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.promo-day-label {
+  display: flex; align-items: center; justify-content: center; padding: 0 16px;
+  background: var(--kaga-ai); color: #fff; font-family: var(--sans); font-weight: 900; font-size: 20px;
+  letter-spacing: .06em; line-height: 1.3; text-align: center; white-space: nowrap;
+}
+.promo-day:nth-child(2) .promo-day-label { background: var(--kaga-enji); }
+.promo-day-body { padding: 8px 22px 10px; display: flex; flex-direction: column; justify-content: center; }
+.promo-day-date { font-family: var(--serif); font-weight: 800; font-size: 38px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+.promo-day-place { margin-top: 2px; font-family: var(--sans); font-weight: 800; font-size: 22px; color: var(--ink); white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -1157,7 +1182,7 @@ const DECK = {
       kickerJa: "開会のご挨拶",
       title: '開会の<span class="accent">ご挨拶</span>',
       role: "東京魚市場卸協同組合",
-      speaker: "<small>理事</small>早山 豊 氏",
+      speaker: "<small>理事長</small>早山 豊 氏",
       noPhoto: true,
     },
 
@@ -1168,7 +1193,7 @@ const DECK = {
       kickerJa: "開会のご挨拶",
       title: '開会の<span class="accent">ご挨拶</span>',
       role: "石川県漁業協同組合",
-      speaker: "<small>会長</small>橋本 勝寿 氏",
+      speaker: "<small>理事</small>橋本 勝寿 氏",
       noPhoto: true,
     },
 
@@ -1189,9 +1214,9 @@ const DECK = {
       title: '本日の<span class="accent alt">審査員</span>',
       speakers: [
         { org: "東京海洋大学",       name: "中原 尚知 教授" },
-        { org: "石川県漁業協同組合", name: "会長　橋本 勝寿 氏" },
+        { org: "石川県漁業協同組合", name: "理事　橋本 勝寿 氏" },
         { org: "農林水産省",         name: "<small>大臣官房 サイバーセキュリティ・情報化審議官</small><br>小島 裕章 氏" },
-        { org: "石川県",             name: "CIO 兼 副知事　浅野 大介 氏" },
+        { org: "石川県",             name: "副知事 兼 CDO　浅野 大介 氏" },
       ],
     },
 
@@ -1259,7 +1284,8 @@ const DECK = {
 
     /* === ピッチ：全チーム（発表順に［呼び込み＋発表資料］へ自動展開） ===
      *  中身は js/pitch-data-day2.js（build_pitch_day2.py --local で作る）
-     *  2026-12-09：提出フォーム（Excel）の17チームを、読み方の50音順に並べて取り込み済み
+     *  2026-12-10：AirData を加えた18チームを「参加者の皆様へご案内Day2.pdf」（data/raw/）の発表順に並べ直して取り込み済み
+     *             （ピッチとタッチは同じ順番。受賞チームのプルダウンもこの順）
      *  PDF は ../data/raw/ピッチ資料/NN_チーム名.pdf（NN＝発表順）
      * ============================================================ */
     {
@@ -1272,7 +1298,8 @@ const DECK = {
       kicker: "TOUCH SESSION",
       kickerJa: "触れて、確かめる",
       title: 'タッチ<span class="accent">セッション</span>',
-      dayLabel: "全5セッション　─　各ブースにて",   // 各回のチーム数は出さない（2026-12-09 オーナー）
+      dayLabel: "全5セッション　─　各ブースにて",
+      // 各回のチーム名は、このあとの各セッションのページに出す（一覧に入れると字が小さくなるため。2026-12-10）
       rows: [
         { time: "11:10", title: "第1セッション", desc: "〜 11:30" },
         { time: "11:35", title: "第2セッション", desc: "〜 11:55" },
@@ -1291,18 +1318,21 @@ const DECK = {
     },
 
     /* === 12-2. タッチセッション 各回の時間（第1〜第5）＋お昼休憩 =====
-     *  休憩スライド(brk)の型を流用：タイトル＝第○セッション／大きな時刻＝終了時刻 */
+     *  休憩スライド(brk)の型を流用：タイトル＝第○セッション／大きな時刻＝終了時刻
+     *  teams … その回に出るチーム（ご案内Day2 の順番どおり。2026-12-10） */
     {
       type: "brk",
       title: "第1セッション",
       resume: "11:30 まで",
       sub: "TOUCH SESSION　11:10 〜 11:30",
+      teams: ["AirData", "BINGO", "Blue Seed", "Chattso-GPT"],
     },
     {
       type: "brk",
       title: "第2セッション",
       resume: "11:55 まで",
       sub: "TOUCH SESSION　11:35 〜 11:55",
+      teams: ["DAIL", "Hero takes", "y"],
     },
     {
       type: "brk",
@@ -1315,18 +1345,21 @@ const DECK = {
       title: "第3セッション",
       resume: "13:25 まで",
       sub: "TOUCH SESSION　13:00 〜 13:25",
+      teams: ["41h0", "あゆなまず", "うおむすび", "サカナスキー"],
     },
     {
       type: "brk",
       title: "第4セッション",
       resume: "13:45 まで",
       sub: "TOUCH SESSION　13:25 〜 13:45",
+      teams: ["じゅっぱー", "チームいなふく", "チームおさかな", "チームヌル"],
     },
     {
       type: "brk",
       title: "第5セッション",
       resume: "14:05 まで",
       sub: "TOUCH SESSION　13:45 〜 14:05",
+      teams: ["のんき", "ふくふくふくらぎ丸", "ほたるいか"],
     },
 
     /* === 13. 投票のご案内 ======================================== */
@@ -1335,7 +1368,7 @@ const DECK = {
       kicker: "VOTE",
       kickerJa: "あなたの一票を",
       title: '<span class="accent">投票</span>のご案内',
-      draft: true,   // 投票の方法（用紙かフォームか）と締切は日本酒 Day2 にならった仮置き。要確認
+      // 投票用紙・締切 14:15 で確定（2026-12-10 オーナー：「それでいい」→ DRAFT を外した）
       lead:
         '本日ご覧いただいた成果の中から、<br>' +
         'もっとも心を動かされたチームへ、ご投票ください。<br>' +
@@ -1408,6 +1441,7 @@ const DECK = {
       type: "award",
       award: "東京魚市場卸協同組合賞",
       reading: "審査員特別賞",
+      nameSize: 72,   // 特別賞4つは同じ大きさ（2026-12-10 オーナー）
       team: "",
       plain: true,
     },
@@ -1424,7 +1458,7 @@ const DECK = {
       draft: true,
       blocks: [
         { label: "審査員", items: [
-          '石川県漁業協同組合 会長　<span class="hi">橋本 勝寿 氏</span>',
+          '石川県漁業協同組合 理事　<span class="hi">橋本 勝寿 氏</span>',
         ] },
         { label: "審査の観点", items: [
           "漁業者や産地の現場課題を理解しているか",
@@ -1438,6 +1472,7 @@ const DECK = {
       type: "award",
       award: "石川県漁業協同組合賞",
       reading: "審査員特別賞",
+      nameSize: 72,   // 特別賞4つは同じ大きさ（2026-12-10 オーナー）
       team: "",
       plain: true,
     },
@@ -1468,6 +1503,7 @@ const DECK = {
       type: "award",
       award: "サステナブル・未来創造賞",
       reading: "審査員特別賞",
+      nameSize: 72,   // 特別賞4つは同じ大きさ（2026-12-10 オーナー）
       team: "",
       plain: true,
     },
@@ -1484,7 +1520,7 @@ const DECK = {
       draft: true,
       blocks: [
         { label: "審査員", items: [
-          '石川県 CIO 兼 副知事　<span class="hi">浅野 大介 氏</span>',
+          '石川県 副知事 兼 CDO　<span class="hi">浅野 大介 氏</span>',
         ] },
         { label: "審査の観点", items: [
           "データや生成AIなどのデジタル技術を効果的に活用しているか",
@@ -1499,6 +1535,7 @@ const DECK = {
       type: "award",
       award: "デジタルフロンティア賞",
       reading: "審査員特別賞",
+      nameSize: 72,   // 特別賞4つは同じ大きさ（2026-12-10 オーナー）
       team: "",
       plain: true,
     },
@@ -1508,6 +1545,7 @@ const DECK = {
       type: "award",
       award: "総合優勝",
       reading: "Grand Prize　─　情報発信ポイント＋会場全員の投票で決定",
+      nameSize: 128,  // 総合優勝だけ大きく（2026-12-10 オーナー）
       teamLabel: "GRAND PRIX",
       team: "",
       plain: true,
@@ -1520,7 +1558,7 @@ const DECK = {
       kickerJa: "閉会のご挨拶",
       title: '閉会の<span class="accent">ご挨拶</span>',
       role: "石川県",
-      speaker: "<small>CIO 兼 副知事</small>浅野 大介 氏",
+      speaker: "<small>副知事 兼 CDO</small>浅野 大介 氏",
       noPhoto: true,
     },
 
@@ -1552,6 +1590,22 @@ const DECK = {
       sub: "魚を主役にした、新しい伝え方を。",
     },
 
+    /* === 21. 防災×ハッカソンのご案内（最後のページ。2026-12-10 オーナー） ===
+     *  画像はポスター（防災×ハッカソン/data/raw/防災ハッカソン_A1ポスター_後援なし_1校正最終1210.pdf）の
+     *  上側（タイトル部分）を切り抜いたもの。日程と会場はポスターどおり
+     * ============================================================ */
+    {
+      type: "promo",
+      kicker: "NEXT HACKATHON",
+      kickerJa: "次のハッカソンのご案内",
+      image: "images/防災ハッカソン_ポスター上部.jpg",
+      imageAlt: "防災×ハッカソン",
+      days: [
+        { label: "DAY1<br>課題発見編", date: "1月23日（土）", place: "北陸大学 太陽が丘キャンパス" },
+        { label: "DAY2<br>課題解決編", date: "3月13日（土）", place: "金沢工業大学 扇が丘キャンパス" },
+      ],
+    },
+
   ],
 };
 
@@ -1562,7 +1616,7 @@ const DECK = {
 const PITCH_TEAMS = [
   {
     "no": 1,
-    "name": "あゆなまず",
+    "name": "AirData",
     "title": "",
     "link": "",
     "pages": [
@@ -1575,7 +1629,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 2,
-    "name": "うおむすび",
+    "name": "BINGO",
     "title": "",
     "link": "",
     "pages": [
@@ -1588,7 +1642,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 3,
-    "name": "サカナスキー",
+    "name": "Blue Seed",
     "title": "",
     "link": "",
     "pages": [
@@ -1601,7 +1655,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 4,
-    "name": "41h0",
+    "name": "Chattso-GPT",
     "title": "",
     "link": "",
     "pages": [
@@ -1614,7 +1668,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 5,
-    "name": "じゅっぱー",
+    "name": "DAIL",
     "title": "",
     "link": "",
     "pages": [
@@ -1627,7 +1681,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 6,
-    "name": "チームいなふく",
+    "name": "Hero takes",
     "title": "",
     "link": "",
     "pages": [
@@ -1640,7 +1694,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 7,
-    "name": "チームおさかな",
+    "name": "y",
     "title": "",
     "link": "",
     "pages": [
@@ -1653,7 +1707,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 8,
-    "name": "チームヌル",
+    "name": "41h0",
     "title": "",
     "link": "",
     "pages": [
@@ -1666,7 +1720,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 9,
-    "name": "Chattso-GPT",
+    "name": "あゆなまず",
     "title": "",
     "link": "",
     "pages": [
@@ -1679,7 +1733,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 10,
-    "name": "DAIL",
+    "name": "うおむすび",
     "title": "",
     "link": "",
     "pages": [
@@ -1692,7 +1746,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 11,
-    "name": "のんき",
+    "name": "サカナスキー",
     "title": "",
     "link": "",
     "pages": [
@@ -1705,7 +1759,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 12,
-    "name": "Hero takes",
+    "name": "じゅっぱー",
     "title": "",
     "link": "",
     "pages": [
@@ -1718,7 +1772,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 13,
-    "name": "BINGO",
+    "name": "チームいなふく",
     "title": "",
     "link": "",
     "pages": [
@@ -1731,7 +1785,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 14,
-    "name": "ふくふくふくらぎ丸",
+    "name": "チームおさかな",
     "title": "",
     "link": "",
     "pages": [
@@ -1744,7 +1798,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 15,
-    "name": "Blue Seed",
+    "name": "チームヌル",
     "title": "",
     "link": "",
     "pages": [
@@ -1757,7 +1811,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 16,
-    "name": "ほたるいか",
+    "name": "のんき",
     "title": "",
     "link": "",
     "pages": [
@@ -1770,7 +1824,7 @@ const PITCH_TEAMS = [
   },
   {
     "no": 17,
-    "name": "y",
+    "name": "ふくふくふくらぎ丸",
     "title": "",
     "link": "",
     "pages": [
@@ -1780,11 +1834,24 @@ const PITCH_TEAMS = [
       "images/pitch/17/p04.jpg",
       "images/pitch/17/p05.jpg"
     ]
+  },
+  {
+    "no": 18,
+    "name": "ほたるいか",
+    "title": "",
+    "link": "",
+    "pages": [
+      "images/pitch/18/p01.jpg",
+      "images/pitch/18/p02.jpg",
+      "images/pitch/18/p03.jpg",
+      "images/pitch/18/p04.jpg",
+      "images/pitch/18/p05.jpg"
+    ]
   }
 ];
 
 </script>
-<script>var DECK_VERSION = "37fb2fcbe3a6";</script>
+<script>var DECK_VERSION = "8e90dcb9c86d";</script>
 <script>
 /* =====================================================================
  *  FISH × TECH HACKATHON 2026  司会用プレゼン  スライドエンジン（酒×ハッカソン版から派生）
@@ -2185,6 +2252,40 @@ const PITCH_TEAMS = [
         n.innerHTML = s.sub;
         wrap.appendChild(n);
       }
+      if (s.teams && s.teams.length) {                 // その回に出るチーム（タッチセッション。順番どおり）
+        const tr = anim(el("div", "brk-teams"), 4);
+        s.teams.forEach((t) => tr.appendChild(el("span", "brk-team", t)));
+        wrap.appendChild(tr);
+      }
+      return wrap;
+    },
+
+    // 別のイベントのご案内：ポスターの切り抜き＋日程・会場のカード（Day2 の最後。2026-12-10）
+    promo(s) {
+      const wrap = el("div", "slide promo");
+      if (s.draft) wrap.appendChild(draftBadge());
+      if (s.kicker) {
+        const k = el("div", "kicker");
+        k.innerHTML = `<span class="en">${s.kicker}</span>` + (s.kickerJa ? `<span>${s.kickerJa}</span>` : "");
+        wrap.appendChild(anim(k, 1));
+      }
+      if (s.image) {
+        const im = anim(el("div", "promo-img"), 2);
+        const i = el("img"); i.src = s.image; i.alt = s.imageAlt || "";
+        im.appendChild(i);
+        wrap.appendChild(im);
+      }
+      const row = anim(el("div", "promo-days"), 3);
+      (s.days || []).forEach((d) => {
+        const c = el("div", "promo-day");
+        c.appendChild(el("div", "promo-day-label", d.label || ""));
+        const b = el("div", "promo-day-body");
+        b.appendChild(el("div", "promo-day-date", d.date || ""));
+        if (d.place) b.appendChild(el("div", "promo-day-place", d.place));
+        c.appendChild(b);
+        row.appendChild(c);
+      });
+      wrap.appendChild(row);
       return wrap;
     },
 
@@ -2194,9 +2295,9 @@ const PITCH_TEAMS = [
       wrap.style.cssText = "display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;";
       if (s.draft) wrap.appendChild(draftBadge());
 
-      // 賞名が長い（英語名など）ときは自動で字を小さくする
+      // 賞名が長い（英語名など）ときは自動で字を小さくする。nameSize を書けばその大きさ（px）にそろえる
       const plainLen = (s.award || "").replace(/<[^>]+>/g, "").length;
-      const nameSize = plainLen <= 10 ? 88 : (plainLen <= 18 ? 64 : 48);
+      const nameSize = s.nameSize || (plainLen <= 10 ? 88 : (plainLen <= 18 ? 64 : 48));
       const name = anim(el("div", "font-fude"), 2);
       name.style.cssText = "margin-top:14px; font-size:" + nameSize + "px; line-height:1.18; color:var(--kaga-enji); letter-spacing:.06em; text-shadow:5px 5px 0 var(--kaga-oudo);";
       name.innerHTML = s.award || "";

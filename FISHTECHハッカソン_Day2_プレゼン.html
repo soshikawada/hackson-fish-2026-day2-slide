@@ -1299,12 +1299,12 @@ const DECK = {
       kickerJa: "触れて、確かめる",
       title: 'タッチ<span class="accent">セッション</span>',
       dayLabel: "全5セッション　─　各ブースにて",
-      // 各回のチーム名は、このあとの各セッションのページに出す（一覧に入れると字が小さくなるため。2026-12-10）
+      // チーム名は出さない（2026-12-10 オーナー）
       rows: [
         { time: "11:10", title: "第1セッション", desc: "〜 11:30" },
         { time: "11:35", title: "第2セッション", desc: "〜 11:55" },
         { time: "12:00", title: "お昼休憩",      desc: "13:00 再開", brk: true },
-        { time: "13:00", title: "第3セッション", desc: "〜 13:25" },
+        { time: "13:00", title: "第3セッション", desc: "〜 13:20" },
         { time: "13:25", title: "第4セッション", desc: "〜 13:45" },
         { time: "13:45", title: "第5セッション", desc: "〜 14:05" },
       ],
@@ -1319,20 +1319,18 @@ const DECK = {
 
     /* === 12-2. タッチセッション 各回の時間（第1〜第5）＋お昼休憩 =====
      *  休憩スライド(brk)の型を流用：タイトル＝第○セッション／大きな時刻＝終了時刻
-     *  teams … その回に出るチーム（ご案内Day2 の順番どおり。2026-12-10） */
+     *  チーム名は出さない（2026-12-10 オーナー）。第3セッションは20分（13:00〜13:20）、そのあと5分で移動 */
     {
       type: "brk",
       title: "第1セッション",
       resume: "11:30 まで",
       sub: "TOUCH SESSION　11:10 〜 11:30",
-      teams: ["AirData", "BINGO", "Blue Seed", "Chattso-GPT"],
     },
     {
       type: "brk",
       title: "第2セッション",
       resume: "11:55 まで",
       sub: "TOUCH SESSION　11:35 〜 11:55",
-      teams: ["DAIL", "Hero takes", "y"],
     },
     {
       type: "brk",
@@ -1343,23 +1341,20 @@ const DECK = {
     {
       type: "brk",
       title: "第3セッション",
-      resume: "13:25 まで",
-      sub: "TOUCH SESSION　13:00 〜 13:25",
-      teams: ["41h0", "あゆなまず", "うおむすび", "サカナスキー"],
+      resume: "13:20 まで",
+      sub: "TOUCH SESSION　13:00 〜 13:20",
     },
     {
       type: "brk",
       title: "第4セッション",
       resume: "13:45 まで",
       sub: "TOUCH SESSION　13:25 〜 13:45",
-      teams: ["じゅっぱー", "チームいなふく", "チームおさかな", "チームヌル"],
     },
     {
       type: "brk",
       title: "第5セッション",
       resume: "14:05 まで",
       sub: "TOUCH SESSION　13:45 〜 14:05",
-      teams: ["のんき", "ふくふくふくらぎ丸", "ほたるいか"],
     },
 
     /* === 13. 投票のご案内 ======================================== */
@@ -1851,7 +1846,7 @@ const PITCH_TEAMS = [
 ];
 
 </script>
-<script>var DECK_VERSION = "8e90dcb9c86d";</script>
+<script>var DECK_VERSION = "a344b4596f30";</script>
 <script>
 /* =====================================================================
  *  FISH × TECH HACKATHON 2026  司会用プレゼン  スライドエンジン（酒×ハッカソン版から派生）

@@ -2824,6 +2824,8 @@ const PITCH_TEAMS = [
  *  かんたん編集パネル（任意機能）
  *  - 画面左上「✎ 編集」から開く
  *  - いちばん上の「🏆 受賞チームを選択」で、表彰スライドの受賞チームをプルダウンでまとめて選べる
+ *  - その下の「⏰ 時間を変更」で、タッチセッション（第1〜第5）とお昼休憩の時刻をまとめて変えられる
+ *    （区切りのページの大きな時刻・小さな時刻と、スケジュールの一覧が一緒に変わる。2026-12-12 オーナー）
  *  - 文字の修正／スライドの並べ替え・複製・削除ができる
  *  - 「プレビューに反映」… 編集内容をこのブラウザに保存して表示（localStorage）
  *  - 「slides-data.js をDL」… 編集結果をファイルとして書き出し（差し替え用）
@@ -2889,6 +2891,17 @@ const PITCH_TEAMS = [
 .ed-team.is-set .ed-team-state{color:#5d7d35}
 .ed-teams .ed-save{display:block;width:100%;margin-top:12px;padding:11px;font-size:15px;font-weight:700;background:#9d2b45;color:#fff;border:none;border-radius:4px;cursor:pointer}
 .ed-sec{padding:8px 12px 4px;font-weight:700;font-size:12px;color:#555;border-top:1px solid #ddd}
+.ed-times{background:#f3f6fb;border-color:#1f3864}
+.ed-times h4{color:#1f3864}
+.ed-times .ed-save{background:#1f3864}
+.ed-tgrid{display:grid;grid-template-columns:40px 1fr 1fr 1fr;gap:6px;align-items:center}
+.ed-th{font-size:11px;font-weight:700;color:#6e6450;text-align:center}
+.ed-tlabel{font-weight:700;font-size:13px}
+.ed-tgrid input{width:100%;min-width:0;box-sizing:border-box;font-family:inherit;font-size:16px;padding:6px 4px;border:2px solid #c3cbd9;border-radius:4px;text-align:center;background:#fff}
+.ed-tgrid input::-webkit-calendar-picker-indicator{display:none}
+.ed-tgrid input:focus{outline:none;border-color:#1f3864}
+.ed-tgrid input.is-changed{border-color:#7a9e4a;background:#f5faef}
+.ed-tnone{text-align:center;color:#bbb}
 `;
   const st = document.createElement("style"); st.id = "ed-style"; st.textContent = css; document.head.appendChild(st);
 
@@ -2912,6 +2925,7 @@ const PITCH_TEAMS = [
     head.appendChild(x); panel.appendChild(head);
 
     teamSection();
+    timeSection();
     panel.appendChild(h("div", "ed-sec", "そのほかの編集（文章・並べ替えなど）"));
 
     const tools = h("div", "ed-tools");
@@ -2987,6 +3001,109 @@ const PITCH_TEAMS = [
       box.appendChild(row);
     });
     syncAll();
+    const save = h("button", "ed-save", "保存して表示に反映");
+    save.onclick = saveAndReload;
+    box.appendChild(save);
+    panel.appendChild(box);
+  }
+
+  /* ---- ⏰ 時間の変更（タッチセッション第1〜第5・お昼休憩）2026-12-12 オーナー ----
+   *  1か所変えると、つながっている所がまとめて変わる
+   *   開始 … 区切りのページ（brk）の小さな時刻の1つ目／「タッチセッション」一覧の時刻／
+   *          「本日のスケジュール」のタッチセッションの行（第1・第3 で始まる行）
+   *   終了 … 区切りのページの小さな時刻の2つ目／「タッチセッション」一覧の「〜 ○○」
+   *          （お昼は一覧の「○○ 再開」）
+   *   画面に大きく … 区切りのページの大きな時刻（resume。「○○ まで」「○○ 再開」）
+   *                 ふだんは終了と同じなので、同じ時刻のときは終了に合わせて動く
+   *  文字は時刻（12:34）の所だけを置き換えるので、「まで」「再開」などの言葉はそのまま残る */
+  const TM = /\d{1,2}:\d{2}/g;
+  function nthTime(str, n) { const m = String(str == null ? "" : str).match(TM); return (m && m[n]) || ""; }
+  function setNthTime(str, n, val) { let i = -1; return String(str == null ? "" : str).replace(TM, (t) => (++i === n ? val : t)); }
+  function toInput(t) { return t ? t.padStart(5, "0") : ""; }              // 9:05 → 09:05（時刻の入力欄の形）
+  function fromInput(v) { return v ? v.replace(/^0(\d)/, "$1") : ""; }     // 09:05 → 9:05
+  function toMin(t) { const m = /(\d{1,2}):(\d{2})/.exec(t || ""); return m ? (+m[1]) * 60 + (+m[2]) : 9999; }
+  const titleOf = (o) => strip(o.title || "").trim();
+  function brkOf(name) { return work.slides.filter((s) => s.type === "brk" && titleOf(s) === name)[0]; }
+  function rowsWhere(fn) {
+    const out = [];
+    work.slides.forEach((s) => { if (s.type === "schedule" && Array.isArray(s.rows)) s.rows.forEach((r) => { if (fn(r)) out.push(r); }); });
+    return out;
+  }
+  // 置き場所 [オブジェクト, キー, 何番目の時刻] の並び
+  function getT(places) { for (const p of places) { const t = nthTime(p[0][p[1]], p[2]); if (t) return t; } return ""; }
+  function setT(places, v) { places.forEach((p) => { p[0][p[1]] = setNthTime(p[0][p[1]], p[2], v); }); }
+
+  function timeEntries() {
+    const list = [];
+    for (let n = 1; n <= 9; n++) {
+      const name = "第" + n + "セッション";
+      const b = brkOf(name);
+      const rows = rowsWhere((r) => titleOf(r) === name);
+      if (!b && !rows.length) continue;
+      const firstNo = (r) => (String(r.desc || "").match(/第(\d)/) || [])[1];
+      const ov = rowsWhere((r) => titleOf(r) === "タッチセッション" && firstNo(r) === String(n));
+      list.push({
+        label: "第" + n,
+        start: [].concat(b ? [[b, "sub", 0]] : [], rows.map((r) => [r, "time", 0]), ov.map((r) => [r, "time", 0])),
+        end:   [].concat(b ? [[b, "sub", 1]] : [], rows.map((r) => [r, "desc", 0])),
+        big:   b ? [[b, "resume", 0]] : [],
+      });
+    }
+    const lb = brkOf("お昼休憩");
+    const lr = rowsWhere((r) => titleOf(r) === "お昼休憩");
+    if (lb || lr.length) {
+      list.push({
+        label: "お昼",
+        start: lr.map((r) => [r, "time", 0]),
+        end:   lr.map((r) => [r, "desc", 0]),
+        big:   lb ? [[lb, "resume", 0]] : [],
+      });
+    }
+    // 時刻の順に並べる（第2 → お昼 → 第3）
+    return list.sort((a, b) => toMin(getT(a.start) || getT(a.big)) - toMin(getT(b.start) || getT(b.big)));
+  }
+
+  function timeSection() {
+    const entries = timeEntries();
+    if (!entries.length) return;
+    const box = h("div", "ed-teams ed-times");
+    box.appendChild(h("h4", null, "⏰ 時間を変更"));
+    box.appendChild(h("div", "ed-help",
+      "時刻を変えて「保存して表示に反映」。区切りのページとスケジュールの一覧がまとめて変わります。「画面に大きく」は区切りのページに大きく出る時刻です（終了を変えると一緒に動きます）。"));
+    const grid = h("div", "ed-tgrid");
+    ["", "開始", "終了", "画面に大きく"].forEach((t) => grid.appendChild(h("div", "ed-th", t)));
+    entries.forEach((e) => {
+      grid.appendChild(h("div", "ed-tlabel", e.label));
+      const mk = (places, onSet) => {
+        if (!places.length) { grid.appendChild(h("div", "ed-tnone", "—")); return null; }
+        const inp = document.createElement("input");
+        inp.type = "time";
+        inp.value = toInput(getT(places));
+        const first = inp.value;
+        inp.onchange = () => {
+          const v = fromInput(inp.value);
+          if (!v) return;                       // 消しただけのときは何もしない
+          onSet(v);
+          inp.classList.toggle("is-changed", inp.value !== first);
+        };
+        grid.appendChild(inp);
+        return inp;
+      };
+      let bigInp = null, bigFirst = "";
+      mk(e.start, (v) => setT(e.start, v));
+      mk(e.end, (v) => {
+        const oldEnd = getT(e.end), oldBig = getT(e.big);
+        setT(e.end, v);
+        if (bigInp && oldBig && oldBig === oldEnd) {   // 大きな時刻が終了と同じなら、一緒に動かす
+          setT(e.big, v);
+          bigInp.value = toInput(v);
+          bigInp.classList.toggle("is-changed", bigInp.value !== bigFirst);
+        }
+      });
+      bigInp = mk(e.big, (v) => setT(e.big, v));
+      if (bigInp) bigFirst = bigInp.value;
+    });
+    box.appendChild(grid);
     const save = h("button", "ed-save", "保存して表示に反映");
     save.onclick = saveAndReload;
     box.appendChild(save);
